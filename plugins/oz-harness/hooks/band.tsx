@@ -7,6 +7,8 @@ const context = atom({ plugin: 'oz-harness', key: 'context' } as const, null)
 const previous = atom({ plugin: 'oz-harness', key: 'previous' } as const, null)
 const progress = atom({ plugin: 'oz-harness', key: 'progress' } as const, 1)
 const expanded = atom({ plugin: 'oz-harness', key: 'expanded' } as const, null)
+const legendHidden = atom({ plugin: 'oz-harness', key: 'legendHidden' } as const, false)
+const STORE_HIDDEN = 'band.legendHidden'
 
 const PALETTE = ['#7aa2f7', '#9ece6a', '#bb9af7', '#ff9e64', '#7dcfff', '#e0af68', '#f7768e', '#2ac3de', '#c3e88d', '#ff79c6']
 const BUFFER = '#565f89'
@@ -91,15 +93,57 @@ const quietly = async ($: EngineInterface, signal?: AbortSignal) => {
   } catch {}
 }
 
+const setHidden = async ($: EngineInterface, hidden: boolean) => {
+  await update($, legendHidden, () => hidden)
+  if (hidden) await update($, expanded, () => null)
+  try {
+    await $.store.set(STORE_HIDDEN, hidden)
+  } catch {}
+}
+
+/** `/ctx`: no args toggles the legend; a name opens that category's items; `close` folds them. */
+const runCtx = async ($: EngineInterface, args: string) => {
+  const q = args.trim().toLowerCase()
+  if (q === '') {
+    const hidden = !(await read($, legendHidden))
+    await setHidden($, hidden)
+    return hidden ? '凡例を隠しました（/ctx でもう一度表示）' : '凡例を表示しました'
+  }
+  if (q === 'close') {
+    await update($, expanded, () => null)
+    return '内訳を閉じました'
+  }
+  const ctx = await read($, context)
+  const openable = ctx?.categories.filter(c => c.items?.length && c.tokens > 0 && c.kind !== 'buffer') ?? []
+  const names = openable.map(c => c.name.toLowerCase())
+  const hits = openable.filter(c => c.name.toLowerCase() === q)
+  const found = hits.length ? hits : openable.filter(c => c.name.toLowerCase().includes(q))
+  if (found.length !== 1) {
+    const why = found.length === 0 ? '一致するカテゴリがありません' : '複数に一致しました'
+    return `「${q}」は${why}。候補: ${names.join(', ') || 'なし'}`
+  }
+  const hit = found[0]!
+  await setHidden($, false)
+  await update($, expanded, () => hit.name)
+  return `${hit.name.toLowerCase()} の内訳を開きました（画面の高さが足りないときは表示されません）`
+}
+
 const ease = (t: number) => 1 - (1 - t) ** 3
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
 export const registerBand = (on: On) => {
   on('session.start', async ($, e, next) => {
     const r = await next(e)
+    try {
+      const stored = await $.store.get(STORE_HIDDEN)
+      await update($, legendHidden, () => stored === true)
+    } catch {}
+    await $.command.register({ name: 'ctx', description: 'コンテキスト帯: 凡例の表示切替 / `/ctx skills` で内訳 / `/ctx close`' })
     await quietly($)
     return r
   })
+
+  on('command.run', { command: 'ctx' }, async ($, e) => ({ text: await runCtx($, e.args) }))
 
   // ponytail: the ~0.4s animation runs inside the measure hook; move it to a timer if measures queue up.
   on('session.measure', async ($, e, next) => {
@@ -115,6 +159,7 @@ export const registerBand = (on: On) => {
     const prev = await read($, previous)
     const t = ease(await read($, progress))
     const open = await read($, expanded)
+    const hidden = await read($, legendHidden)
     const { Box, Button, Text } = $.ui.resolve(e)
 
     const before = (name: string) => prev?.categories.find(c => c.name === name)?.tokens ?? 0
@@ -137,19 +182,31 @@ export const registerBand = (on: On) => {
     const compacts = ctx.compactsAt === undefined ? '' : ` · compacts at ${fmt(ctx.compactsAt)}`
     const pct = (n: number) => `${((n / ctx.max) * 100).toFixed(n / ctx.max < 0.01 ? 1 : 0)}%`
 
-    const legend = ctx.categories.filter(c => c.tokens > 0 && c.kind !== 'buffer')
+    const legend = hidden ? [] : ctx.categories.filter(c => c.tokens > 0 && c.kind !== 'buffer')
+    const openable = legend.filter(c => (c.items?.length ?? 0) > 0)
+    const hotkeyOf = (c: (typeof legend)[number]) => {
+      const i = openable.indexOf(c)
+      return i >= 0 && i < 9 ? String(i + 1) : undefined
+    }
     // Header, bar, legend rows; the detail box gets what is left (title + border 3 rows, +1 for "…他").
-    const room = e.props.maxRows - 2 - Math.ceil(legend.length / 2) - 4
-    const detail = room >= 1 ? legend.find(c => c.name === open && c.items?.length) : undefined
+    const legendRows = Math.ceil(legend.length / 2)
+    const showHint = openable.length > 0 && e.props.maxRows >= 2 + legendRows + 1
+    const room = e.props.maxRows - 2 - legendRows - (showHint ? 1 : 0) - 4
+    const detail = room >= 1 && !hidden ? legend.find(c => c.name === open && c.items?.length) : undefined
     const detailRows = Math.min(DETAIL_ROWS, room)
     const nameWidth = Math.max(12, Math.min(36, cols - 30))
 
     return (
       <Box flexDirection="column">
         <Box justifyContent="space-between">
-          <Text bold>
-            <Text color={animating ? '#ff9e64' : '#bb9af7'}>{animating ? '◇' : '◆'}</Text> context window
-          </Text>
+          <Box>
+            <Text bold>
+              <Text color={animating ? '#ff9e64' : '#bb9af7'}>{animating ? '◇' : '◆'}</Text> context window{' '}
+            </Text>
+            <Button plain dimColor key="legend" hotkey="l" onPress={() => setHidden($, !hidden)}>
+              {hidden ? '▸ 詳細' : '▾ 詳細'}
+            </Button>
+          </Box>
           <Text>
             {delta !== 0 && (
               <Text color={animating ? '#1a1b26' : delta > 0 ? '#e0af68' : '#9ece6a'} backgroundColor={animating ? '#e0af68' : undefined}>
@@ -173,6 +230,7 @@ export const registerBand = (on: On) => {
         <Box flexWrap="wrap">
           {legend.map(c => {
             const canOpen = (c.items?.length ?? 0) > 0
+            const key = hotkeyOf(c)
             const label = (
               <Text>
                 <Text color={c.kind === 'free' ? undefined : color(c)} dimColor={c.kind === 'free'}>■ </Text>
@@ -184,7 +242,7 @@ export const registerBand = (on: On) => {
             return (
               <Box key={`row:${c.name}`} width="50%">
                 {canOpen ? (
-                  <Button plain key={`cat:${c.name}`} onPress={() => update($, expanded, o => (o === c.name ? null : c.name))}>
+                  <Button plain key={`cat:${c.name}`} hotkey={key} onPress={() => update($, expanded, o => (o === c.name ? null : c.name))}>
                     {label}
                   </Button>
                 ) : (
@@ -194,6 +252,9 @@ export const registerBand = (on: On) => {
             )
           })}
         </Box>
+        {showHint && (
+          <Text dimColor>ctrl+x tab → 数字で内訳 · l で凡例を隠す · Esc で戻る（/ctx skills でも可）</Text>
+        )}
         {detail && (
           <Box flexDirection="column" borderStyle="round" borderColor={color(detail)} paddingX={1}>
             <Text>

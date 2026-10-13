@@ -28,6 +28,8 @@ declare module 'claude-code' {
       progress: number
       /** The category whose items are expanded, by name. */
       expanded: string | null
+      /** Legend and details folded away, the bar alone left; kept across sessions in $.store. */
+      legendHidden: boolean
     }
   }
 }

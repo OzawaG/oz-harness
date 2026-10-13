@@ -1,4 +1,4 @@
-import { expect, test } from 'claude-code/testing'
+import { expect, mock, test } from 'claude-code/testing'
 
 import { allocate, fmt } from './band'
 
@@ -72,4 +72,31 @@ test('band draws, expands a category on click, and shows the turn delta', async 
 test('fmt shows a shrinking context in units', async () => {
   expect(fmt(-780_000)).toBe('-780k')
   expect(fmt(12_000)).toBe('12k')
+})
+
+test('/ctx and the l key fold the legend, leaving the bar', async ($, on) => {
+  mock.store(on)
+  on('session.usage', () => ({ value: { startedAt: 0, rateLimits: [], context: { window: 1_000_000, breakdown: breakdown(50_000) } } }) as never)
+  on('session.measure', () => ({ changed: [] }))
+  await $.session.measure({ context: { window: 1_000_000 }, rateLimits: [], changed: [] } as never)
+  const mount = () =>
+    $.ui.mount({
+      plugin: 'oz-harness',
+      surface: 'terminal',
+      component: 'AbovePrompt',
+      props: { hasSurvey: false, isWorking: false, maxRows: 30, bodyColumns: 80 } as never,
+    })
+
+  let ui = await mount()
+  expect(await ui.find({ type: 'Text', text: /messages/ })).toBeDefined()
+  await ui.press({ key: 'legend' })
+  expect(await ui.find({ type: 'Text', text: /messages/ })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /context window/ })).toBeDefined()
+  await ui.unmount()
+
+  const opened = await $.command.run({ command: 'ctx', args: 'skills' } as never)
+  expect(JSON.stringify(opened)).toMatch(/内訳を開きました/)
+  ui = await mount()
+  expect(await ui.find({ type: 'Text', text: /ponytail/ })).toBeDefined()
+  await ui.unmount()
 })
