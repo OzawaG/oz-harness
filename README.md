@@ -17,17 +17,11 @@
 /plugin install oz-harness@oz-harness            # 依存する4つも一緒に入る
 ```
 
-statusLine はプラグインに同梱できない（公式の仕様）。ユーザー設定に次を書く。
-
-```json
-"statusLine": { "type": "command", "command": "bash ~/.claude/plugins/marketplaces/oz-harness/plugins/oz-harness/statusline/statusline.sh", "padding": 0, "refreshInterval": 30 }
-```
-
-`CLAUDE_CONFIG_DIR` を使っている場合は、`~/.claude` の部分をそのディレクトリに読み替える。
+続けて `/oz-harness:setup` を実行すると、statusLine の設定と、重複する superpowers・ponytail の無効化が行われる。statusLine はプラグインに同梱できない仕様のため、このコマンドでユーザー設定に書き込む。
 
 ## リポジトリへの導入
 
-`templates/project-settings.json` の中身を、そのリポジトリの `.claude/settings.json` にマージする。
+対象のリポジトリで `/oz-harness:setup project` を実行する。`.claude/settings.json` にマーケットプレイスとプラグインの設定がマージされる。中身は `templates/project-settings.json` と同じ。
 
 ## レビューゲート
 
