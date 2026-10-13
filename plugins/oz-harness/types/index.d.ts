@@ -1,8 +1,16 @@
 export type Gate = 'commit' | 'push'
 
+export type ContextItem = { name: string; tokens: number }
+
 /** What the band draws, trimmed from $.session.usage's breakdown. */
 export type ContextView = {
-  categories: { name: string; tokens: number; color: string; kind: 'used' | 'free' | 'buffer' | 'deferred' }[]
+  categories: {
+    name: string
+    tokens: number
+    kind: 'used' | 'free' | 'buffer' | 'deferred'
+    /** Per-item tokens where the breakdown lists them (skills, MCP, memory, agents). */
+    items?: ContextItem[]
+  }[]
   total: number
   max: number
   percentage: number
@@ -14,6 +22,12 @@ declare module 'claude-code' {
     'oz-harness': {
       reviewed: Record<Gate, boolean>
       context: ContextView | null
+      /** The view before the last turn: what the animation grows from. */
+      previous: ContextView | null
+      /** Animation progress, 0..1; 1 at rest. */
+      progress: number
+      /** The category whose items are expanded, by name. */
+      expanded: string | null
     }
   }
 }
