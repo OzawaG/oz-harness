@@ -1,0 +1,23 @@
+{
+  "name": "oz-harness",
+  "version": "0.1.0",
+  "description": "Review gate on git commit/push and a context-window breakdown band above the prompt.",
+  "author": {
+    "name": "OzawaG"
+  },
+  "types": "./types/index.d.ts",
+  "dependencies": [
+    "superpowers",
+    "i-have-adhd",
+    "ponytail",
+    "security-audit"
+  ],
+  "userConfig": {
+    "reviewGate": {
+      "type": "boolean",
+      "title": "Review gate",
+      "description": "Require /code-review before git commit and /security-review before git push.",
+      "default": true
+    }
+  }
+}

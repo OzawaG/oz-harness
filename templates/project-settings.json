@@ -1,0 +1,6 @@
+{
+  "extraKnownMarketplaces": {
+    "oz-harness": { "source": { "source": "github", "repo": "OzawaG/oz-harness" } }
+  },
+  "enabledPlugins": { "oz-harness@oz-harness": true }
+}
