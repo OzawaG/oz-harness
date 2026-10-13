@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-import { allocate, fmt } from './band'
+import { allocate, fmt } from './context-view'
 
 test('allocate fills exactly the row, nonzero rows keep a cell', async () => {
   // The screenshot's numbers, which overflowed with per-row rounding.
@@ -74,7 +74,7 @@ test('fmt shows a shrinking context in units', async () => {
   expect(fmt(12_000)).toBe('12k')
 })
 
-test('/ctx and the l key fold the legend, leaving the bar', async ($, on) => {
+test('the fold button and /ctx hide the legend, leaving the bar', async ($, on) => {
   mock.store(on)
   on('session.usage', () => ({ value: { startedAt: 0, rateLimits: [], context: { window: 1_000_000, breakdown: breakdown(50_000) } } }) as never)
   on('session.measure', () => ({ changed: [] }))
@@ -89,7 +89,7 @@ test('/ctx and the l key fold the legend, leaving the bar', async ($, on) => {
 
   let ui = await mount()
   expect(await ui.find({ type: 'Text', text: /messages/ })).toBeDefined()
-  await ui.press({ key: 'legend' })
+  await ui.press({ key: 'fold' })
   expect(await ui.find({ type: 'Text', text: /messages/ })).toBeUndefined()
   expect(await ui.find({ type: 'Text', text: /context window/ })).toBeDefined()
   await ui.unmount()
