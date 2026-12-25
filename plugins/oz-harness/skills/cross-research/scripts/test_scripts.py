@@ -62,6 +62,8 @@ class YouTube(unittest.TestCase):
         self.assertEqual(sub_langs({"language": "en", "automatic_captions": auto}), ["en-orig", "en", "ja"])
         self.assertEqual(sub_langs({"subtitles": {"live_chat": [], "ja": []}, "automatic_captions": auto})[0], "ja")
         self.assertEqual(sub_langs({}), [])
+        dubbed = {"ar-orig": [], "en-orig": [], "en": [], "ja-orig": []}
+        self.assertEqual(sub_langs({"language": "en-US", "automatic_captions": dubbed})[0], "en-orig")
 
     def test_fetch_reports_download_error_instead_of_no_captions(self):
         info = json.dumps({"upload_date": "20261020", "automatic_captions": {"en-orig": []}})

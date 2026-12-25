@@ -54,8 +54,11 @@ def sub_langs(info):
     """試す字幕の言語を良い順に。翻訳された自動字幕は 429 になりやすく機械翻訳でもあるので最後にする。"""
     manual = [l for l in info.get("subtitles") or {} if l != "live_chat"]
     auto = info.get("automatic_captions") or {}
-    order = [l for l in (info.get("language"), "ja", "en") if l in manual]
-    order += [l for l in auto if l.endswith("-orig")] + manual + [l for l in (info.get("language"), "ja", "en") if l in auto]
+    lang = info.get("language") or ""
+    own = [lang, lang.split("-")[0]]  # 音声は en-US でも字幕は en のことがある
+    order = [l for l in own + ["ja", "en"] if l in manual]
+    order += [f"{l}-orig" for l in own if f"{l}-orig" in auto]  # 自動吹き替えの言語にも -orig が付くので、元の言語を先に
+    order += [l for l in auto if l.endswith("-orig")] + manual + [l for l in own + ["ja", "en"] if l in auto]
     return list(dict.fromkeys(order))[:3]
 
 
