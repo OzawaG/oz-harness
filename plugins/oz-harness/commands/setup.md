@@ -13,7 +13,9 @@ oz-harness のセットアップを行う。引数: `$ARGUMENTS`
 1. 設定ディレクトリを `${CLAUDE_CONFIG_DIR:-$HOME/.claude}` から決め、その中の `settings.json` を対象にする。
 2. `plugins/known_marketplaces.json` の `oz-harness.installLocation` を読む。statusLine のコマンドは `bash <installLocation>/plugins/oz-harness/statusline/statusline.sh` にする。プラグインのキャッシュは更新のたびに場所が変わるので、`CLAUDE_PLUGIN_ROOT` は使わない。
 3. `statusLine` を `{"type":"command","command":<上記>,"padding":0,"refreshInterval":30}` にする。すでに別の statusLine がある場合は、置き換えてよいか確認する。
-4. `enabledPlugins` で `superpowers@<oz-harness 以外>` と `ponytail@<oz-harness 以外>` が true になっていたら false にする。同じプラグインが二重に読み込まれるのを防ぐため。
+4. 依存プラグイン（`superpowers`・`i-have-adhd`・`ponytail`・`security-audit`・`modern-web-guidance`・`yomiyasu`・`skillspector`）の重複を解消する。同じスキルが二重に読み込まれるのを防ぐため。
+   - `enabledPlugins` で `<名前>@<oz-harness 以外>` が true なら false にする。
+   - `<設定ディレクトリ>/skills/<名前>` に個人スキルがあれば、`<設定ディレクトリ>/skills-backup-<YYYYMMDD>/` へ移す。手を加えたものかもしれないので、移す前に一覧を示して確認し、削除はしない。`<名前>@oz-harness` が導入済みでないものは移さない。
 5. `echo '{"model":{"display_name":"test"}}' | bash <statusline.sh>` を実行して、statusline が表示されることを確認する。
 
 ## `project`: 今のリポジトリ

@@ -4,15 +4,24 @@
   "description": "Shared Claude Code harness: review gate, context band, statusline, and bundled skills.",
   "plugins": [
     { "name": "oz-harness", "source": "./plugins/oz-harness", "description": "Review gate on commit/push + context breakdown band." },
-    { "name": "superpowers", "source": { "source": "github", "repo": "obra/superpowers", "sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3" } },
-    { "name": "i-have-adhd", "source": { "source": "github", "repo": "ayghri/i-have-adhd", "sha": "1ecea1993b7fce257ffbd686c070948b5e07eda6" } },
-    { "name": "ponytail", "source": { "source": "github", "repo": "DietrichGebert/ponytail", "sha": "2961b52fc1fe6a5a87c7a959a79512e5c2f3ffe5" } },
+    { "name": "superpowers", "source": { "source": "github", "repo": "obra/superpowers", "sha": "522986dabe61efd8bee711a6ffe30df679cf6195" } },
+    { "name": "i-have-adhd", "source": { "source": "github", "repo": "ayghri/i-have-adhd", "sha": "658a9d0ff51e087300d864d8fa3569426337f997" } },
+    { "name": "ponytail", "source": { "source": "github", "repo": "DietrichGebert/ponytail", "sha": "c01848810e995f356b91dfcf5d1d24fa8c5dda67" } },
     {
       "name": "security-audit",
-      "source": { "source": "github", "repo": "cloudflare/security-audit-skill", "sha": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8" },
+      "source": { "source": "github", "repo": "cloudflare/security-audit-skill", "sha": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f" },
       "description": "Cloudflare's 6-phase security audit skill.",
       "strict": false,
       "skills": ["./skills/security-audit"]
+    },
+    { "name": "modern-web-guidance", "source": { "source": "github", "repo": "GoogleChrome/modern-web-guidance", "sha": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0" } },
+    { "name": "yomiyasu", "source": { "source": "github", "repo": "nanaism/yomiyasu", "sha": "c39bffbcac7461f8d93c4f7c0c379d691ad947bc" } },
+    {
+      "name": "skillspector",
+      "source": { "source": "github", "repo": "NVIDIA/SkillSpector", "sha": "c41a67a6e4a1832d0af964e4880f3f930863f602" },
+      "description": "NVIDIA SkillSpector's skill-inspector: review agent skills before installing them.",
+      "strict": false,
+      "skills": ["./skills/skill-inspector"]
     }
   ]
 }

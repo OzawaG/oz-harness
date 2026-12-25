@@ -7,17 +7,20 @@
 | commit の前に `/code-review`、push の前に `/security-review` を必須にする | `plugins/oz-harness/hooks/register.tsx`（Mod の `tool.call` ゲート） |
 | コンテキスト内訳の帯をプロンプトの上に表示する | 同じファイルの `ui.render AbovePrompt`。ターンが終わるたびに更新する |
 | 回答を日本語にし、質問は AskUserQuestion で出させる | `prompt.compose` で毎ターン指示を注入。文中の質問で終わったターンは `classic.Stop` で1回差し戻す |
-| superpowers / i-have-adhd / ponytail / security-audit | `.claude-plugin/marketplace.json` で sha を固定し、`dependencies` で自動インストールする |
+| superpowers / i-have-adhd / ponytail / security-audit / modern-web-guidance / yomiyasu / skillspector | `.claude-plugin/marketplace.json` で sha を固定し、`dependencies` で自動インストールする |
 | statusline（model·effort │ dir branch │ ctx │ 5h │ 7d） | `plugins/oz-harness/statusline/statusline.sh` |
+| `cross-research` スキル: Google・X（Grok）・Instagram（Muse）・YouTube を横断して調べ、Clef で裏取りする | `plugins/oz-harness/skills/cross-research/`、外部の文章を読む役は `plugins/oz-harness/agents/`（コマンドを実行できない） |
 
 ## インストール（ユーザー単位）
 
 ```
 /plugin marketplace add OzawaG/oz-harness        # ローカルのパスでも可
-/plugin install oz-harness@oz-harness            # 依存する4つも一緒に入る
+/plugin install oz-harness@oz-harness            # 依存する7つも一緒に入る
 ```
 
-続けて `/oz-harness:setup` を実行すると、statusLine の設定と、重複する superpowers・ponytail の無効化が行われる。statusLine はプラグインに同梱できない仕様のため、このコマンドでユーザー設定に書き込む。
+続けて `/oz-harness:setup` を実行すると、statusLine の設定と、依存プラグインと重複するプラグイン・個人スキルの解消が行われる。statusLine はプラグインに同梱できない仕様のため、このコマンドでユーザー設定に書き込む。
+
+0.2.0 以前から更新して `failed to load` になったときは、増えた依存を `claude plugin install <名前>@oz-harness` で入れる（`modern-web-guidance`・`yomiyasu`・`skillspector`）。
 
 ## リポジトリへの導入
 
