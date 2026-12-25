@@ -9,7 +9,7 @@
 | 回答を日本語にし、質問は AskUserQuestion で出させる | `prompt.compose` で毎ターン指示を注入。文中の質問で終わったターンは `classic.Stop` で1回差し戻す |
 | superpowers / i-have-adhd / ponytail / security-audit / modern-web-guidance / yomiyasu / skillspector | `.claude-plugin/marketplace.json` で sha を固定し、`dependencies` で自動インストールする |
 | statusline（model·effort │ dir branch │ ctx │ 5h │ 7d） | `plugins/oz-harness/statusline/statusline.sh` |
-| `cross-research` スキル: Google・X（Grok）・Instagram（Muse）・YouTube を横断して調べ、Clef で裏取りする | `plugins/oz-harness/skills/cross-research/`、外部の文章を読む役は `plugins/oz-harness/agents/`（コマンドを実行できない） |
+| `cross-research` スキル: Google・X（Grok）・Instagram（Muse）・YouTube を横断して調べ、Clef で裏取りする | `plugins/oz-harness/skills/cross-research/`、外部の文章を読む役は `plugins/oz-harness/agents/`（コマンド実行もファイル書き込みもできない） |
 
 ## インストール（ユーザー単位）
 

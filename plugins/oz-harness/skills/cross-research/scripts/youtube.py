@@ -60,7 +60,7 @@ def sub_langs(info):
 
 
 def ytdlp(*args):
-    cmd = ["yt-dlp", "--no-warnings", *args]
+    cmd = ["yt-dlp", "--ignore-config", "--no-warnings", *args]  # 作業ディレクトリの yt-dlp.conf は --exec を含みうる
     try:
         return subprocess.run(cmd, capture_output=True, text=True, timeout=180)
     except subprocess.TimeoutExpired:  # 1本の遅れで全体を止めない

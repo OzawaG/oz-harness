@@ -15,7 +15,7 @@ oz-harness のセットアップを行う。引数: `$ARGUMENTS`
 3. `statusLine` を `{"type":"command","command":<上記>,"padding":0,"refreshInterval":30}` にする。すでに別の statusLine がある場合は、置き換えてよいか確認する。
 4. 依存プラグイン（`superpowers`・`i-have-adhd`・`ponytail`・`security-audit`・`modern-web-guidance`・`yomiyasu`・`skillspector`）の重複を解消する。同じスキルが二重に読み込まれるのを防ぐため。
    - `enabledPlugins` で `<名前>@<oz-harness 以外>` が true なら false にする。
-   - `<設定ディレクトリ>/skills/<名前>` に個人スキルがあれば、`<設定ディレクトリ>/skills-backup-<YYYYMMDD>/` へ移す。手を加えたものかもしれないので、移す前に一覧を示して確認し、削除はしない。`<名前>@oz-harness` が導入済みでないものは移さない。
+   - 導入済みの `<名前>@oz-harness` の `installPath`（`plugins/installed_plugins.json`）にある `skills/` のフォルダ名を集める。プラグイン名とは違うことがある（`skillspector` → `skill-inspector`）。同じ名前の個人スキルが `<設定ディレクトリ>/skills/` にあれば、`<設定ディレクトリ>/skills-backup-<YYYYMMDD>/` へ移す。手を加えたものかもしれないので、移す前に一覧を示して確認し、削除はしない。
 5. `echo '{"model":{"display_name":"test"}}' | bash <statusline.sh>` を実行して、statusline が表示されることを確認する。
 
 ## `project`: 今のリポジトリ

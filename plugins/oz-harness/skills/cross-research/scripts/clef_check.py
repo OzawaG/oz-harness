@@ -4,7 +4,7 @@
 出力: 標準出力に [{"id", "label", "support", "confidence", "independent"}]。失敗した主張は {"id", "label": "判定失敗", "error"}
 認証: 環境変数 CLOUDFLARE_ACCOUNT_ID と CLOUDFLARE_API_TOKEN (Workers AI の権限) だけを読む。
 """
-import json, os, sys, urllib.request
+import http.client, json, os, sys, urllib.request
 
 QUESTIONS = {
     "support": {
@@ -54,7 +54,7 @@ def main():
             a = clef({"claim": c["claim"], "evidence": c["evidence"]})
             out.append({"id": c["id"], "label": label(a), "support": a["support"]["choice"],
                         "confidence": round(a["support"]["confidence"], 2), "independent": round(a["independent"]["noul"], 2)})
-        except (OSError, ValueError, KeyError, TypeError) as e:  # 1件の失敗で、済んだ判定まで失わない
+        except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError) as e:  # 1件の失敗で、済んだ判定まで失わない
             out.append({"id": c["id"], "label": "判定失敗", "error": f"{type(e).__name__}: {e}"[:200]})
     print(json.dumps(out, ensure_ascii=False, indent=2))
 

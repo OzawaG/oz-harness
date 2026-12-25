@@ -1,5 +1,5 @@
 """python3 -m unittest discover -s <このディレクトリ> で実行。ネットワークには出ない。"""
-import contextlib, io, json, subprocess, tempfile, unittest
+import contextlib, http.client, io, json, subprocess, tempfile, unittest
 from datetime import date
 from pathlib import Path
 from unittest import mock
@@ -77,15 +77,15 @@ class YouTube(unittest.TestCase):
 
 class Clef(unittest.TestCase):
     def test_one_failure_keeps_other_verdicts(self):
-        claims = [{"id": i, "claim": "c", "evidence": []} for i in ("a", "b")]
+        claims = [{"id": i, "claim": "c", "evidence": []} for i in ("a", "b", "c")]
         env = {"CLOUDFLARE_ACCOUNT_ID": "x", "CLOUDFLARE_API_TOKEN": "x"}
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "claims.json"; p.write_text(json.dumps(claims))
             buf = io.StringIO()
             with mock.patch.dict("os.environ", env), mock.patch("sys.argv", ["", str(p)]), contextlib.redirect_stdout(buf), \
-                    mock.patch.object(clef_check, "clef", side_effect=[ans("supports", 0.9, 0.8), OSError("HTTP Error 429")]):
+                    mock.patch.object(clef_check, "clef", side_effect=[ans("supports", 0.9, 0.8), OSError("HTTP Error 429"), http.client.IncompleteRead(b"")]):
                 clef_check.main()
-        self.assertEqual([r["label"] for r in json.loads(buf.getvalue())], ["確認済み", "判定失敗"])
+        self.assertEqual([r["label"] for r in json.loads(buf.getvalue())], ["確認済み", "判定失敗", "判定失敗"])
 
     def test_labels(self):
         self.assertEqual(label(ans("supports", 0.9, 0.8)), "確認済み")
