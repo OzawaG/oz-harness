@@ -26,6 +26,17 @@ Grok と Muse には Google ドライブの `cross-research/` フォルダで依
 
 新しく作ったときはユーザーに伝える: Grok は grok.com の Connectors で Google ドライブをつなぐ。Muse はドライブを読めなければチャットの答えで代用する
 
+## 古いファイルの片付け
+
+毎回、`依頼` と `結果` のそれぞれについて、`search_files` を `excludeContentSnippets: true` で呼び、作成から7日を過ぎたファイルを探す。
+
+`parentId = '<フォルダの ID>' and createdTime < '<今から7日前の UTC>' and mimeType != 'application/vnd.google-apps.folder'`
+
+- `canTrash` が true のものを `trash_file` でゴミ箱へ移す。完全には削除しない (ゴミ箱に残っている間は戻せる)
+- `canTrash` が false のもの (Grok や Muse が作ったファイルで起こりうる) は飛ばし、チャットの最後にリンクを並べて「手で消してください」と伝える
+- この2つのフォルダの外 (`grok担当`・`muse担当` など) には触らない
+- 片付けに失敗しても調査は続ける。移した件数をチャットで伝える
+
 ## 毎回の手順
 
 1. お題・期間 (既定は直近30日)・知りたいことを決める。`<名前>` = `YYYY-MM-DD-HHMM-<お題の短い英数字>` (時刻を入れないと、同じ日の前回の結果を拾う)。`<OUT>` = スクラッチパッド (無ければ作業ディレクトリ) の `cross-research/<名前>/`

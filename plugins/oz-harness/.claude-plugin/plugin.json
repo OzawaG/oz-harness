@@ -1,7 +1,7 @@
 {
   "name": "oz-harness",
-  "version": "0.3.0",
-  "description": "Review gate on git commit/push, a context-window breakdown band above the prompt, and a cross-source research skill.",
+  "version": "0.4.0",
+  "description": "Review gate on git commit/push, a context-window breakdown band above the prompt, a cross-source research skill, and an official-sources skill for AI companies.",
   "author": {
     "name": "OzawaG"
   },
@@ -13,7 +13,8 @@
     "security-audit",
     "modern-web-guidance",
     "yomiyasu",
-    "skillspector"
+    "skillspector",
+    "deep-research"
   ],
   "userConfig": {
     "reviewGate": {

@@ -22,6 +22,11 @@
       "description": "NVIDIA SkillSpector's skill-inspector: review agent skills before installing them.",
       "strict": false,
       "skills": ["./skills/skill-inspector"]
+    },
+    {
+      "name": "deep-research",
+      "source": { "source": "git-subdir", "url": "google-gemini/demolab", "path": "skills/deep-research", "sha": "19edd061dae1c4d792928177b7b8a16f0de8e7b6" },
+      "description": "Google Gemini demolab's deep-research: parallel multi-agent research."
     }
   ]
 }
